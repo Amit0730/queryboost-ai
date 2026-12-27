@@ -49,7 +49,12 @@ export default function App() {
 
   const handleFormat = () => {
     if (!query.trim()) return;
-    setQuery(formatQuery(query, dialect));
+    const formatted = formatQuery(query, dialect);
+    if (formatted === null) {
+      toast.error("This query could not be formatted. Check it for syntax errors.");
+      return;
+    }
+    setQuery(formatted);
     toast.success("Query formatted!");
   };
 
