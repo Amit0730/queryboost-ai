@@ -1,4 +1,12 @@
-import { format } from "sql-formatter";
+import { format, type SqlLanguage } from "sql-formatter";
+
+// sql-formatter calls the SQL Server dialect "transactsql".
+const FORMATTER_DIALECTS: Record<string, SqlLanguage> = {
+  postgresql: "postgresql",
+  mysql: "mysql",
+  sqlite: "sqlite",
+  sqlserver: "transactsql",
+};
 
 export interface SqlIssue {
   id: string;
@@ -12,26 +20,28 @@ export interface AnalysisResult {
   issues: SqlIssue[];
 }
 
-export function formatQuery(query: string, dialect: string = "postgresql"): string {
+/** Returns null when the query cannot be formatted, for example because of a syntax error. */
+export function formatQuery(query: string, dialect: string = "postgresql"): string | null {
   try {
     return format(query, {
-      language: dialect as any,
+      language: FORMATTER_DIALECTS[dialect] ?? "sql",
       keywordCase: "upper",
       linesBetweenQueries: 2,
     });
   } catch (error) {
-    console.error("Format error", error);
-    return query;
+    console.warn("Format error", error);
+    return null;
   }
 }
 
 export function analyzeSql(query: string): AnalysisResult {
   const issues: SqlIssue[] = [];
-  const upperQuery = query.toUpperCase();
+  // Keywords can be separated by line breaks or several spaces.
+  const upperQuery = query.toUpperCase().replace(/\s+/g, " ");
   let score = 100;
 
   // 1. SELECT *
-  if (upperQuery.includes("SELECT *") || upperQuery.includes("SELECT  *")) {
+  if (upperQuery.includes("SELECT *")) {
     issues.push({
       id: "select-star",
       title: "Avoid SELECT *",

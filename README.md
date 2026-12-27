@@ -2,14 +2,14 @@
 
 Checks SQL queries for common performance problems and explains them. The basic checks run in the browser and need no API key. With a Gemini key you also get an explanation and a rewritten query.
 
-![A query with a score of 70 and the problems that were found](docs/screenshot.png)
+![A query with a score of 80 and the problems that were found](docs/screenshot.png)
 
 ## Features
 
 **Without a key**
 - A score from 0 to 100 with a reason for every deduction
 - Finds `SELECT *`, a missing `WHERE`, `DISTINCT`, many `OR` conditions, `LIKE '%...'` and `ORDER BY RAND()`
-- Formats queries for PostgreSQL, MySQL and SQLite
+- Formats queries for PostgreSQL, MySQL, SQLite and SQL Server
 - An editor with SQL highlighting, example queries, and a light and dark theme
 
 **With a Gemini key**
@@ -40,11 +40,7 @@ GEMINI_API_KEY=your_key
 
 Get a key from [Google AI Studio](https://aistudio.google.com/apikey). Never commit this file. With a key, your query is sent to Google when you click **Analyze SQL**.
 
-## Known issues
-
-- A `WHERE` at the start of a new line is not recognised, so the query is wrongly reported as unfiltered. The screenshot shows this.
-- **Format** does nothing for SQL Server, because the formatter knows that dialect under another name.
-- The app asks for `gemini-2.5-flash`. Google has [deprecated](https://ai.google.dev/gemini-api/docs/deprecations) it and passes requests on to a newer model. You can set a current model in `src/app/api/analyze/route.ts`.
+Optional: `GEMINI_MODEL` picks another model. The default is `gemini-3.5-flash-lite`.
 
 ## Where to find things
 
