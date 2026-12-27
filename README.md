@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QueryBoost AI
 
-## Getting Started
+Checks SQL queries for common performance problems and explains them. The basic checks run in the browser and need no API key. With a Gemini key you also get an explanation and a rewritten query.
 
-First, run the development server:
+![A query with a score of 70 and the problems that were found](docs/screenshot.png)
+
+## Features
+
+**Without a key**
+- A score from 0 to 100 with a reason for every deduction
+- Finds `SELECT *`, a missing `WHERE`, `DISTINCT`, many `OR` conditions, `LIKE '%...'` and `ORDER BY RAND()`
+- Formats queries for PostgreSQL, MySQL and SQLite
+- An editor with SQL highlighting, example queries, and a light and dark theme
+
+**With a Gemini key**
+- An explanation of the query, in simpler words in Edu Mode
+- Possible problems and suggestions
+- An improved query, shown side by side with yours
+
+The score comes from simple text rules. QueryBoost never connects to a database and does not measure real speed, so check important changes with `EXPLAIN`.
+
+## Run it locally
+
+You need Node.js 20.9 or newer.
 
 ```bash
+git clone https://github.com/Amit0730/queryboost-ai.git
+cd queryboost-ai
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a file named `.env.local` to turn on the AI part:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+GEMINI_API_KEY=your_key
+```
 
-## Learn More
+Get a key from [Google AI Studio](https://aistudio.google.com/apikey). Never commit this file. With a key, your query is sent to Google when you click **Analyze SQL**.
 
-To learn more about Next.js, take a look at the following resources:
+## Known issues
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- A `WHERE` at the start of a new line is not recognised, so the query is wrongly reported as unfiltered. The screenshot shows this.
+- **Format** does nothing for SQL Server, because the formatter knows that dialect under another name.
+- The app asks for `gemini-2.5-flash`. Google has [deprecated](https://ai.google.dev/gemini-api/docs/deprecations) it and passes requests on to a newer model. You can set a current model in `src/app/api/analyze/route.ts`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where to find things
 
-## Deploy on Vercel
+| File | Contents |
+| --- | --- |
+| `src/lib/sqlAnalyzer.ts` | The rules, the score and the formatter |
+| `src/app/api/analyze/route.ts` | The request to Gemini |
+| `src/app/page.tsx` | The page |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Built with
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui, Monaco Editor, sql-formatter, Google Gen AI SDK
